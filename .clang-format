@@ -1,0 +1,10 @@
+# Stock LLVM style: 2-space indent, 80 columns, attached braces, right-aligned
+# pointers. Two additions from the project's coding standard (DESIGN §4):
+# every if/else/for/while body gets braces, inserted automatically.
+---
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+InsertBraces: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false

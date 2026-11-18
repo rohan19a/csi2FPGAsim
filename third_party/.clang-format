@@ -1,0 +1,4 @@
+# Vendored code keeps its upstream formatting (also covers tools that ignore
+# .clang-format-ignore, such as some editor integrations).
+DisableFormat: true
+SortIncludes: Never

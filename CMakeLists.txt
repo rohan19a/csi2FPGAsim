@@ -1,0 +1,67 @@
+cmake_minimum_required(VERSION 3.20...4.2)
+project(csi2sim VERSION 0.1.0 LANGUAGES CXX)
+
+# Top-level build: everything on. As a subproject: only the libraries and the
+# testbench helper (DESIGN §10).
+if(PROJECT_IS_TOP_LEVEL)
+  set(_csi2sim_default ON)
+else()
+  set(_csi2sim_default OFF)
+endif()
+
+option(CSI2SIM_BUILD_TESTS "Build csi2sim unit tests" ${_csi2sim_default})
+option(CSI2SIM_BUILD_EXAMPLES "Build the Verilator examples" ${_csi2sim_default})
+option(CSI2SIM_BUILD_CLI "Build the csi2sim command-line tool" ${_csi2sim_default})
+option(CSI2SIM_BUILD_VIEWER "Build the SDL3 + Dear ImGui viewer (needs SDL3)"
+       ${_csi2sim_default})
+option(CSI2SIM_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ${_csi2sim_default})
+option(CSI2SIM_ENABLE_CLANG_TIDY "Run clang-tidy while compiling" OFF)
+option(CSI2SIM_ENABLE_CPPCHECK "Run cppcheck while compiling" OFF)
+option(CSI2SIM_ENABLE_COVERAGE "Instrument for code coverage (use a Debug build)" OFF)
+
+if(PROJECT_IS_TOP_LEVEL)
+  if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+  endif()
+  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/bin)
+endif()
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)
+include(CompilerWarnings)
+include(StaticAnalysis)
+include(Coverage)
+include(Csi2simTestbench)
+if(PROJECT_IS_TOP_LEVEL)
+  include(Format)
+endif()
+
+# Project-wide settings for every first-party target (DESIGN §4).
+function(csi2sim_configure_target target)
+  csi2sim_set_warnings(${target})
+  csi2sim_enable_static_analysis(${target})
+  csi2sim_enable_coverage(${target})
+endfunction()
+
+if(CSI2SIM_BUILD_VIEWER)
+  find_package(SDL3 CONFIG QUIET)
+  if(NOT SDL3_FOUND)
+    message(WARNING "csi2sim: SDL3 not found (brew install sdl3): viewer disabled")
+    set(CSI2SIM_BUILD_VIEWER OFF)
+  endif()
+endif()
+
+if(CSI2SIM_BUILD_TESTS OR CSI2SIM_BUILD_EXAMPLES)
+  enable_testing()
+endif()
+
+add_subdirectory(third_party)
+add_subdirectory(libs/core)
+add_subdirectory(libs/sim)
+add_subdirectory(libs/viewer)
+if(CSI2SIM_BUILD_CLI)
+  add_subdirectory(apps/cli)
+endif()
+if(CSI2SIM_BUILD_EXAMPLES)
+  add_subdirectory(examples)
+endif()

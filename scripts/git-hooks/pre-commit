@@ -1,0 +1,36 @@
+#!/bin/sh
+# Rejects a commit whose staged C++ changes are not clang-format clean
+# (.clang-format). It never modifies files. To fix a rejected commit:
+#
+#   git clang-format      # formats the staged lines in your working tree
+#   git add -u            # after reviewing the result
+#   git commit ...        # again
+#
+# Enable once per clone:   git config core.hooksPath scripts/git-hooks
+# Skip in an emergency:    git commit --no-verify
+
+if ! command -v git-clang-format >/dev/null 2>&1; then
+  echo "pre-commit: git-clang-format not found (brew install clang-format);" \
+       "skipping the format check" >&2
+  exit 0
+fi
+# The very first commit has nothing to diff against; `cmake --build build
+# --target check-format` checks whole files instead.
+if ! git rev-parse --verify --quiet HEAD >/dev/null; then
+  exit 0
+fi
+
+diff=$(git clang-format --staged --diff --extensions cpp,hpp,cc,cxx,h 2>&1)
+case $? in
+  0)
+    exit 0 ;;
+  1)
+    echo "pre-commit: staged C++ changes are not clang-format clean:" >&2
+    printf '%s\n' "$diff" >&2
+    echo "Run 'git clang-format', review, 'git add -u' and commit again." >&2
+    exit 1 ;;
+  *)
+    echo "pre-commit: git clang-format failed:" >&2
+    printf '%s\n' "$diff" >&2
+    exit 1 ;;
+esac

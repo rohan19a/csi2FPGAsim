@@ -1,0 +1,22 @@
+# Editor settings for every file type (C++ layout itself comes from .clang-format).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{sv,v,svh,vh}]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[third_party/**]
+indent_style = unset
+indent_size = unset
+trim_trailing_whitespace = unset
+insert_final_newline = unset

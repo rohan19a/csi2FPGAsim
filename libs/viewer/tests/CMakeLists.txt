@@ -1,0 +1,4 @@
+add_executable(csi2sim_viewer_tests test_viewer_model.cpp)
+target_link_libraries(csi2sim_viewer_tests PRIVATE csi2sim::viewer_model csi2sim::doctest_main)
+csi2sim_configure_target(csi2sim_viewer_tests)
+add_test(NAME csi2sim_viewer_tests COMMAND csi2sim_viewer_tests)

@@ -1,0 +1,11 @@
+build*/
+*.fst
+*.vcd
+*.csi2
+*.mp4
+.DS_Store
+.cache/
+compile_commands.json
+*.bmp
+*.profraw
+*.profdata
